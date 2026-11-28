@@ -7,7 +7,7 @@ pipeline {
         CONTAINER_NAME = 'demo-ci-dimension'
         DEPLOY_PORT = '8091'
     }
-    
+
     stages {
         stage('Build Docker Image') {
             steps {
@@ -59,28 +59,26 @@ pipeline {
     post {
         always {
             script {
-                
-post {
-    always {
-        script {
-            def message = currentBuild.currentResult == 'SUCCESS' ?
-                "✅ Build completed: ${env.JOB_NAME} #${env.BUILD_NUMBER}" :
-                "❌ Build failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
+                def message = currentBuild.currentResult == 'SUCCESS' ?
+                    "✅ Build completed: ${env.JOB_NAME} #${env.BUILD_NUMBER}" :
+                    "❌ Build failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
 
-            withCredentials([
-                string(credentialsId: 'TELEGRAM_TOKEN', variable: 'TELEGRAM_TOKEN'),
-                string(credentialsId: 'CHAT_ID', variable: 'CHAT_ID')
-            ]) {
-                withEnv(["TELEGRAM_MESSAGE=${message}"]) {
-                    sh '''
-                        curl --fail --silent --show-error \
-                            --request POST \
-                            "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
-                            --data-urlencode "chat_id=${CHAT_ID}" \
-                            --data-urlencode "text=${TELEGRAM_MESSAGE}"
-                    '''
+                withCredentials([
+                    string(credentialsId: 'TELEGRAM_TOKEN', variable: 'TELEGRAM_TOKEN'),
+                    string(credentialsId: 'CHAT_ID', variable: 'CHAT_ID')
+                ]) {
+                    withEnv(["TELEGRAM_MESSAGE=${message}"]) {
+                        sh '''
+                            curl --fail --silent --show-error \
+                                --request POST \
+                                "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+                                --data-urlencode "chat_id=${CHAT_ID}" \
+                                --data-urlencode "text=${TELEGRAM_MESSAGE}"
+                        '''
+                    }
                 }
             }
         }
     }
 }
+
