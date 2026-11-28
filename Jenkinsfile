@@ -59,28 +59,32 @@ pipeline {
     post {
         always {
             script {
-                def status = currentBuild.currentResult
+                
+post {
+    always {
+        script {
+            def message = currentBuild.currentResult == 'SUCCESS' ?
+                "✅ Build completed: ${env.JOB_NAME} #${env.BUILD_NUMBER}" :
+                "❌ Build failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
 
-                def message = """
-${status == 'SUCCESS' ? '✅' : '❌'} Jenkins CI/CD: ${status}
+            withCredentials([
+                string(credentialsId: 'TELEGRAM_TOKEN', variable: 'TELEGRAM_TOKEN'),
+                string(credentialsId: 'CHAT_ID', variable: 'CHAT_ID')
+            ]) {
+                withEnv(["TELEGRAM_MESSAGE=${message}"]) {
+                    sh '''
+                        curl --fail --silent --show-error \
+                            --request POST \
+                            "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+                            --data-urlencode "chat_id=${CHAT_ID}" \
+                            --data-urlencode "text=${TELEGRAM_MESSAGE}"
+                    '''
+                }
+            }
+        }
+    }
+}
 
-Project: ${env.JOB_NAME}
-Build: #${env.BUILD_NUMBER}
-URL: ${env.BUILD_URL}
-"""
-
-                withCredentials([
-                    string(credentialsId: 'TELEGRAM_TOKEN', variable: 'TELEGRAM_TOKEN'),
-                    string(credentialsId: 'CHAT_ID', variable: 'CHAT_ID')
-                ]) {
-                    withEnv(["TELEGRAM_MESSAGE=${message}"]) {
-                        sh '''
-                            curl --fail --silent --show-error \
-                                --request POST \
-                                "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
-                                --data-urlencode "chat_id=${CHAT_ID}" \
-                                --data-urlencode "text=${TELEGRAM_MESSAGE}"
-                        '''
                     }
                 }
             }
