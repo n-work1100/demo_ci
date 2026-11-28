@@ -8,12 +8,6 @@ pipeline {
         DEPLOY_PORT = '8091'
     }
     
-    stage('Test Failure Notification') {
-   	 steps {
-       	 error('Intentional failure test')
-    	}
-}    
-
     stages {
         stage('Build Docker Image') {
             steps {
