@@ -19,12 +19,6 @@ pipeline {
             }
         }
 
-        stage('Test Failure Notification') {
-            steps {
-                error('Intentional failure test')
-            }
-        }
-
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([
