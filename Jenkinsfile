@@ -57,11 +57,34 @@ pipeline {
     }
 
     post {
-        success {
-            echo 'Deployment completed successfully!'
-        }
-        failure {
-            echo 'Pipeline failed. Check the stage logs.'
+        always {
+            script {
+                def status = currentBuild.currentResult
+
+                def message = """
+${status == 'SUCCESS' ? '✅' : '❌'} Jenkins CI/CD: ${status}
+
+Project: ${env.JOB_NAME}
+Build: #${env.BUILD_NUMBER}
+URL: ${env.BUILD_URL}
+"""
+
+                withCredentials([
+                    string(credentialsId: 'TELEGRAM_TOKEN', variable: 'TELEGRAM_TOKEN'),
+                    string(credentialsId: 'CHAT_ID', variable: 'CHAT_ID')
+                ]) {
+                    withEnv(["TELEGRAM_MESSAGE=${message}"]) {
+                        sh '''
+                            curl --fail --silent --show-error \
+                                --request POST \
+                                "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+                                --data-urlencode "chat_id=${CHAT_ID}" \
+                                --data-urlencode "text=${TELEGRAM_MESSAGE}"
+                        '''
+                    }
+                }
+            }
         }
     }
 }
+
